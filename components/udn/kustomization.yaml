@@ -2,7 +2,7 @@
 # per namespace, not just policy). Add to a tenant overlay with:
 #   components: [../../components/udn]
 # and uncomment the primary-user-defined-network label in that tenant's namespace.yaml
-# (it must be on the namespace when it is created). Not yet tested on 5.0.
+# (it must be on the namespace when it is created). Used by tenant-b.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:

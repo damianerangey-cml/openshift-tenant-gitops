@@ -5,6 +5,8 @@ labels:
   - pairs:
       klique.ai/tenant: tenant-b
     includeSelectors: false
+components:
+  - ../../components/udn          # Northwind Telco: its own primary L2 network (User Defined Network)
 resources:
   - namespace.yaml
   - storageclass.yaml

@@ -18,7 +18,7 @@ tenants/base/         what every tenant gets
   resourcequota       CPU, memory, GPUs (2 of the shared worker's 4 A10Gs), storage; blocks other storage classes
   limitrange          defaults so every pod counts against the quota
 tenants/tenant-a|b/   namespace + the tenant's own encrypted StorageClass (own KMS key)
-components/udn/       optional: a primary User Defined Network per tenant (not yet tested on 5.0)
+components/udn/       a primary User Defined Network for a tenant (tenant-b uses it)
 daemon-values/        the Klique daemon config per tenant: queue -> namespace, resources, GPUs, storage, node
 secrets-templates/    how the out-of-band secrets are made (nothing secret is in this repo)
 kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into the StorageClasses
