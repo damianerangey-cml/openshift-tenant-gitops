@@ -1,4 +1,4 @@
-# Security context constraints for the tenant's two service accounts, granted in this namespace only.
+# Security context constraints for the tenant's service accounts (daemon, tasks, gateway), granted in this namespace only.
 # The daemon's own Kubernetes permissions (pods, secrets, services, events in this namespace) come with
 # the daemon chart as a namespaced Role bound to klique-daemon, so they are not repeated here.
 apiVersion: rbac.authorization.k8s.io/v1
@@ -24,3 +24,16 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: klique-scc-anyuid
+---
+# The tenant's Klique app gateway also runs as a fixed non-root UID.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: klique-gateway-scc-nonroot
+subjects:
+  - kind: ServiceAccount
+    name: klique-gateway
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: klique-scc-nonroot
