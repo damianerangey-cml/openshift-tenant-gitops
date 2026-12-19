@@ -1,9 +1,43 @@
-# Optional variant: give the tenant its own primary User Defined Network (separate L2 network
-# per namespace, not just policy). Add to a tenant overlay with:
-#   components: [../../components/udn]
-# and uncomment the primary-user-defined-network label in that tenant's namespace.yaml
-# (it must be on the namespace when it is created). Used by tenant-b.
+# Hard network isolation: give the tenant its own primary User Defined Network (a separate L2 segment).
+# Add to a tenant overlay with `components: [../../components/udn]` and set the
+# k8s.ovn.org/primary-user-defined-network label in that tenant's namespace.yaml (it must be there at creation).
+#
+# On a primary UDN the network itself is the boundary: other tenants' pods can't route into it, and egress
+# leaves through the node (SNAT). The cluster-network egress allow-list (DNS / API / internet by address) does not
+# apply on a UDN, so this component swaps it for ingress-only default deny. The platform AdminNetworkPolicy guardrail
+# still applies on top.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:
   - udn.yaml
+patches:
+  - target: {kind: NetworkPolicy, name: default-deny-all}
+    patch: |-
+      - op: replace
+        path: /spec/policyTypes
+        value: [Ingress]
+  - target: {kind: NetworkPolicy, name: allow-same-namespace}
+    patch: |-
+      - op: replace
+        path: /spec/policyTypes
+        value: [Ingress]
+      - op: remove
+        path: /spec/egress
+  - target: {kind: NetworkPolicy, name: allow-egress-dns}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: allow-egress-dns}
+  - target: {kind: NetworkPolicy, name: allow-egress-kube-apiserver}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: allow-egress-kube-apiserver}
+  - target: {kind: NetworkPolicy, name: allow-egress-internet-https}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: allow-egress-internet-https}
