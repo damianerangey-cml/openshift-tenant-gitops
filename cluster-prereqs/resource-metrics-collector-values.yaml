@@ -6,7 +6,7 @@ collector:
   auth:
     fromSecret: true                       # Secret resource-metrics-collector-ingest-auth (access_key / secret_key),
                                            # a platform-management credential, created out of band
-  nodeExporterPort: 9105                   # OpenShift's own monitoring already uses 9100 on every node
+  nodeExporterPort: 9180                   # 9100-9108 are taken on OpenShift nodes (monitoring, OVN-Kubernetes)
   filters:
     excludeNodeByLabel:
       node-role.kubernetes.io/control-plane: ".*"
@@ -14,5 +14,5 @@ collector:
     excludeNamespacesByRegex: "^(openshift.*|kube-.*|nvidia-gpu-operator|klique-metrics|default)$"
 prometheus-node-exporter:
   service:
-    port: 9105
-    targetPort: 9105
+    port: 9180
+    targetPort: 9180
