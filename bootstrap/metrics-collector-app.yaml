@@ -20,11 +20,5 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: klique-metrics
-  # The collector's exporter gzips by default; this control plane's hardware.ingest takes uncompressed
-  # JSON only, so the rendered config carries `compression: none` (set on the cluster, see README).
-  ignoreDifferences:
-    - kind: ConfigMap
-      name: resource-metrics-collector-config
-      jsonPointers: [/data]
   syncPolicy:
-    syncOptions: [CreateNamespace=false, RespectIgnoreDifferences=true]
+    syncOptions: [CreateNamespace=false]

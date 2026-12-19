@@ -19,3 +19,8 @@ prometheus-node-exporter:
 kube-state-metrics:
   securityContext:
     enabled: false                         # let OpenShift's restricted-v2 SCC assign the UID from the namespace range
+opentelemetry-collector:
+  command:
+    extraArgs:
+      # This control plane's hardware.ingest takes uncompressed JSON; the exporter gzips by default.
+      - --set=exporters::otlp_http::compression=none
