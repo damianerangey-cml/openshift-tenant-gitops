@@ -8,7 +8,7 @@ provisioner: ebs.csi.aws.com
 parameters:
   type: gp3
   encrypted: "true"
-  kmsKeyId: __KMS_KEY_ARN_TENANT_A__
+  kmsKeyId: alias/klique-ocp-tenant-a
 reclaimPolicy: Delete
 volumeBindingMode: WaitForFirstConsumer
 allowVolumeExpansion: true
