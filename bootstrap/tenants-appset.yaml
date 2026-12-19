@@ -26,5 +26,9 @@ spec:
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.tenant}}"
+      # OpenShift adds its internal-registry pull secret to every ServiceAccount; that is not drift.
+      ignoreDifferences:
+        - kind: ServiceAccount
+          jqPathExpressions: ['.imagePullSecrets[] | select(.name | contains("-dockercfg-"))']
       syncPolicy:
-        syncOptions: [CreateNamespace=false, ServerSideApply=true]
+        syncOptions: [CreateNamespace=false, ServerSideApply=true, RespectIgnoreDifferences=true]
