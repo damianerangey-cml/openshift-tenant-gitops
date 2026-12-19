@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - scc-clusterroles.yaml
   - metrics-collector-rbac.yaml
+  - tenant-guardrails.yaml

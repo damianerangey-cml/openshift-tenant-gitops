@@ -20,3 +20,4 @@ spec:
     - {group: storage.k8s.io, kind: StorageClass}
     - {group: rbac.authorization.k8s.io, kind: ClusterRole}
     - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+    - {group: policy.networking.k8s.io, kind: AdminNetworkPolicy}

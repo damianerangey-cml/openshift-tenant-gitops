@@ -1,0 +1,54 @@
+# Platform guardrails between tenants. AdminNetworkPolicies are cluster-scoped and evaluated BEFORE any
+# NetworkPolicy, so a tenant can't open these doors from inside its own namespace. One per tenant:
+# its pods may not receive traffic from, or send traffic to, any other tenant's namespace.
+apiVersion: policy.networking.k8s.io/v1alpha1
+kind: AdminNetworkPolicy
+metadata:
+  name: tenant-a-isolation
+spec:
+  priority: 10
+  subject:
+    namespaces:
+      matchLabels: {klique.ai/tenant: tenant-a}
+  ingress:
+    - name: deny-from-other-tenants
+      action: Deny
+      from:
+        - namespaces:
+            matchExpressions:
+              - {key: klique.ai/tenant, operator: Exists}
+              - {key: klique.ai/tenant, operator: NotIn, values: [tenant-a]}
+  egress:
+    - name: deny-to-other-tenants
+      action: Deny
+      to:
+        - namespaces:
+            matchExpressions:
+              - {key: klique.ai/tenant, operator: Exists}
+              - {key: klique.ai/tenant, operator: NotIn, values: [tenant-a]}
+---
+apiVersion: policy.networking.k8s.io/v1alpha1
+kind: AdminNetworkPolicy
+metadata:
+  name: tenant-b-isolation
+spec:
+  priority: 11
+  subject:
+    namespaces:
+      matchLabels: {klique.ai/tenant: tenant-b}
+  ingress:
+    - name: deny-from-other-tenants
+      action: Deny
+      from:
+        - namespaces:
+            matchExpressions:
+              - {key: klique.ai/tenant, operator: Exists}
+              - {key: klique.ai/tenant, operator: NotIn, values: [tenant-b]}
+  egress:
+    - name: deny-to-other-tenants
+      action: Deny
+      to:
+        - namespaces:
+            matchExpressions:
+              - {key: klique.ai/tenant, operator: Exists}
+              - {key: klique.ai/tenant, operator: NotIn, values: [tenant-b]}
