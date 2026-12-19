@@ -32,5 +32,8 @@ spec:
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.tenant}}"
+      ignoreDifferences:
+        - kind: ServiceAccount
+          jqPathExpressions: ['.imagePullSecrets[] | select(.name | contains("-dockercfg-"))']
       syncPolicy:
-        syncOptions: [CreateNamespace=false]
+        syncOptions: [CreateNamespace=false, RespectIgnoreDifferences=true]
