@@ -43,6 +43,7 @@ spec:
       containers:
         - name: nginx
           image: registry.access.redhat.com/ubi9/nginx-124:latest
+          command: ["nginx", "-g", "daemon off;"]
           ports: [{containerPort: 8443, name: https}]
           resources:
             requests: {cpu: 50m, memory: 64Mi}
