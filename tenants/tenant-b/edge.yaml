@@ -1,4 +1,4 @@
-# Northwind Telco's own front door. Its pods live on their own network (a primary User Defined Network), which the
+# Northwind Telco's dedicated ingress endpoint. Its pods live on their own network (a primary User Defined Network), which the
 # cluster's shared ingress controller cannot reach by design. So the tenant gets a dedicated edge instead: its own AWS
 # load balancer, and TLS terminated inside its own network with its own certificate, in front of its Klique router.
 apiVersion: v1
@@ -70,7 +70,7 @@ spec:
   ports:
     - {name: https, port: 443, targetPort: 8443}
 ---
-# The only door into this tenant's network from outside: the edge's TLS port.
+# The only ingress into this tenant's network from outside: the edge's TLS port.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

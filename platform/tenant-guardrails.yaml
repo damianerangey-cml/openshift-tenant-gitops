@@ -1,5 +1,5 @@
 # Platform guardrails between tenants. AdminNetworkPolicies are cluster-scoped and evaluated BEFORE any
-# NetworkPolicy, so a tenant can't open these doors from inside its own namespace. One per tenant:
+# NetworkPolicy, so a tenant can't override them from inside its own namespace. One per tenant:
 # its pods may not receive traffic from, or send traffic to, any other tenant's namespace.
 apiVersion: policy.networking.k8s.io/v1alpha1
 kind: AdminNetworkPolicy

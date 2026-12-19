@@ -10,7 +10,7 @@ components:
 resources:
   - namespace.yaml
   - storageclass.yaml
-  - edge.yaml                    # Northwind's own front door (load balancer + TLS) into its network
+  - edge.yaml                    # Northwind's dedicated ingress endpoint (load balancer + TLS) into its network
   - ../base
 patches:
   # This tenant may not use the other tenant's StorageClass.
