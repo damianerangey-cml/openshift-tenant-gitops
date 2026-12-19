@@ -14,9 +14,10 @@ controlPlane:
 
 externalURL: https://router-northwind.apps.klique-ocp.clearml-hol.com
 
-# OpenShift turns this Ingress into Routes (edge TLS): the gateway host plus a wildcard for each app's own subdomain.
+# Northwind's pods are on their own network, out of reach of the cluster's shared ingress controller:
+# traffic arrives through the tenant's own edge instead (tenants/tenant-b/edge.yaml).
 ingress:
-  enabled: true
+  enabled: false
   ingressClassName: openshift-default
   hostName: router-northwind.apps.klique-ocp.clearml-hol.com
   tlsSecretName: klique-gateway-tls       # this tenant's certificate for router-<tenant> and *.router-<tenant>, out of band

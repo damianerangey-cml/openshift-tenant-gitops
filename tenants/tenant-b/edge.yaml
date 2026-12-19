@@ -1,0 +1,84 @@
+# Northwind Telco's own front door. Its pods live on their own network (a primary User Defined Network), which the
+# cluster's shared ingress controller cannot reach by design. So the tenant gets a dedicated edge instead: its own AWS
+# load balancer, and TLS terminated inside its own network with its own certificate, in front of its Klique router.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tenant-edge
+data:
+  edge.conf: |
+    map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+    server {
+      listen 8443 ssl;
+      http2 on;
+      server_name router-northwind.apps.klique-ocp.clearml-hol.com *.router-northwind.apps.klique-ocp.clearml-hol.com;
+      ssl_certificate     /etc/tenant-tls/tls.crt;
+      ssl_certificate_key /etc/tenant-tls/tls.key;
+      client_max_body_size 0;
+      proxy_read_timeout 3600s;
+      location / {
+        proxy_pass http://klique-gateway:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_buffering off;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tenant-edge
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: tenant-edge}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: tenant-edge}
+    spec:
+      containers:
+        - name: nginx
+          image: registry.access.redhat.com/ubi9/nginx-124:latest
+          ports: [{containerPort: 8443, name: https}]
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            tcpSocket: {port: 8443}
+          volumeMounts:
+            - {name: conf, mountPath: /opt/app-root/etc/nginx.d}
+            - {name: tls, mountPath: /etc/tenant-tls, readOnly: true}
+      volumes:
+        - name: conf
+          configMap: {name: tenant-edge}
+        - name: tls
+          secret: {secretName: klique-gateway-tls}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tenant-edge
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+spec:
+  type: LoadBalancer
+  selector: {app.kubernetes.io/name: tenant-edge}
+  ports:
+    - {name: https, port: 443, targetPort: 8443}
+---
+# The only door into this tenant's network from outside: the edge's TLS port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-edge
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: tenant-edge}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {protocol: TCP, port: 8443}
