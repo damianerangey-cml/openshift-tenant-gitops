@@ -1,6 +1,6 @@
 # OpenShift-side ceiling under Klique's own policy. Values are set per tenant in the overlay.
-# GPU: with the Klique fractional GPU injector the device plugin advertises 8 slices per card as
-# nvidia.com/gpu-0 (bare nvidia.com/gpu shows 0). 4 slices = this tenant's 0.5 share, enforced here.
+# GPU: whole GPUs. This tenant's share of the shared GPU worker is 2 of its 4 A10Gs, enforced here
+# by OpenShift as well as by the tenant's pool in Klique.
 # Storage: the per-class lines block the cluster default class and the other tenant's class,
 # so a PVC in this namespace can only use this tenant's encrypted StorageClass.
 apiVersion: v1
@@ -10,12 +10,11 @@ metadata:
 spec:
   hard:
     pods: "20"
-    requests.cpu: "6"
-    requests.memory: 24Gi
-    limits.cpu: "8"
-    limits.memory: 32Gi
-    requests.nvidia.com/gpu-0: "4"
-    requests.nvidia.com/gpu: "0"
+    requests.cpu: "16"
+    requests.memory: 64Gi
+    limits.cpu: "20"
+    limits.memory: 80Gi
+    requests.nvidia.com/gpu: "2"
     persistentvolumeclaims: "10"
     requests.storage: 300Gi
     gp3-csi.storageclass.storage.k8s.io/requests.storage: "0"

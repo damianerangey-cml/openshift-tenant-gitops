@@ -2,8 +2,8 @@
 # This is where a tenant's Klique queue is tied to
 # its namespace, CPU / memory / GPU share, storage class and node placement.
 #
-# Placeholders: __GPU_QUEUE__ / __CPU_QUEUE__ = the queue names of the tenant's GPU and CPU compute
-# profiles in Klique (the queues linked to the OpenShift pool in the tenant's resource policy).
+# Placeholder: __GPU_QUEUE__ = the queue of the tenant's "OpenShift - 2 x A10G" compute profile in Klique
+# (the queue linked to the tenant's OpenShift GPU pool in its resource policy).
 
 fullnameOverride: klique-daemon
 
@@ -40,9 +40,9 @@ orchestratork8sglue:
     reportType: global
     reportSeconds: 60
     gpu:
-      reportMax: 1                           # the shared A10G; the tenant's 0.5 share is set by its pool
+      reportMax: 2                           # this tenant's 2 A10Gs on the shared GPU worker
     cpu:
-      reportMax: 6
+      reportMax: 16
 
   # Every pod this daemon creates for tenant A.
   basePodTemplate:
@@ -52,8 +52,8 @@ orchestratork8sglue:
       klique.ai/tenant: tenant-a
       klique.ai/role: task
     resources:
-      requests: {cpu: "1", memory: 4Gi}
-      limits:   {cpu: "2", memory: 8Gi}
+      requests: {cpu: "8", memory: 48Gi}
+      limits:   {cpu: "16", memory: 64Gi, nvidia.com/gpu: 2}
     # Per-task scratch on this tenant's encrypted StorageClass (generic ephemeral volume:
     # the PVC is created with the pod and deleted with it).
     volumes:
@@ -70,22 +70,8 @@ orchestratork8sglue:
         mountPath: /mnt/tenant-scratch
 
   queues:
-    # Half of the shared A10G. The Klique fractional GPU injector reads the label, adds the
-    # nvidia.com/gpu-0 request (4 of 8 slices) and caps GPU memory at admission.
+    # Two whole A10Gs per job, on the shared GPU worker.
     __GPU_QUEUE__:
       templateOverrides:
-        labels:
-          clearml-injector/fraction: "0.500"
         nodeSelector:
-          klique/gpu: a10g                   # the one shared GPU worker
-    # CPU-only work stays off the GPU node.
-    __CPU_QUEUE__:
-      templateOverrides:
-        nodeSelector:
-          node-role.kubernetes.io/worker: ""
-        affinity:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - {key: klique/gpu, operator: DoesNotExist}
+          klique/gpu: a10g

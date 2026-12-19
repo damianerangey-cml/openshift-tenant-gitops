@@ -15,7 +15,7 @@ tenants/base/         what every tenant gets
   serviceaccounts     klique-daemon, klique-task
   rbac                SCC bindings, in the tenant's namespace only
   networkpolicies     default deny; allow same namespace, DNS, Kubernetes API (daemon only), internet 443/80
-  resourcequota       CPU, memory, GPU slices (4 of 8 = 0.5 A10G), storage; blocks other storage classes
+  resourcequota       CPU, memory, GPUs (2 of the shared worker's 4 A10Gs), storage; blocks other storage classes
   limitrange          defaults so every pod counts against the quota
 tenants/tenant-a|b/   namespace + the tenant's own encrypted StorageClass (own KMS key)
 components/udn/       optional: a primary User Defined Network per tenant (not yet tested on 5.0)
@@ -26,14 +26,13 @@ kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into
 
 ## Order
 
-1. Cluster prerequisites: NFD + NVIDIA GPU Operator (with the Klique fractional GPU device-plugin config),
-   the Klique fractional GPU injector, OpenShift GitOps. GPU node labelled `klique/gpu=a10g`.
+1. Cluster prerequisites (`cluster-prereqs/`): NFD, NVIDIA GPU Operator, OpenShift GitOps. GPU worker labelled `klique/gpu=a10g`.
 2. Repo: `https://github.com/damianerangey-cml/openshift-tenant-gitops` (public, so Argo CD needs no git credentials).
    To use your own copy, fork it and change the URL in `bootstrap/`.
 3. `./kms-keys.sh` (fills `__KMS_KEY_ARN_TENANT_A__` / `_B__`), commit.
 4. `oc apply -k bootstrap/`; `KLIQUE_HUB_TOKEN=... secrets-templates/make-secrets.sh argocd`.
 5. Klique side: give each tenant a pool and GPU/CPU profiles for the OpenShift capacity; put each tenant's queue names into
-   `daemon-values/tenant-*.yaml` (`__GPU_QUEUE__`, `__CPU_QUEUE__`), commit.
+   `daemon-values/tenant-*.yaml` (`__GPU_QUEUE__`), commit.
 6. **On camera:** sync `landing-zone-tenant-a` and `-b` (the namespaces appear). Create each tenant's secrets
    (`make-secrets.sh`), sync `klique-daemon-tenant-a` and `-b`. The workers appear in the PMC and in each tenant's Klique UI.
 
@@ -43,7 +42,7 @@ kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into
 |---|---|
 | Work lands in the right tenant | `oc get pods -n tenant-a -l klique.ai/role=task` |
 | Two tenants share one GPU node | `oc get pods -A -o wide --field-selector spec.nodeName=<gpu-node> -l klique.ai/role=task` |
-| Each gets half the GPU, enforced | `oc describe quota -n tenant-a` (nvidia.com/gpu-0 used 4 of 4) |
+| Each tenant gets its own GPUs, enforced | `oc describe quota -n tenant-a` (nvidia.com/gpu used 2 of 2) |
 | Tenants can't reach each other | `oc rsh` into a tenant A task pod, curl a tenant B pod IP: times out |
 | Storage is per tenant | the PVC's StorageClass is `tenant-a-gp3`; a PVC on `tenant-b-gp3` in tenant-a is refused by quota |
 | Users never touch Kubernetes | they only use the Klique UI; no tenant has an OpenShift login |

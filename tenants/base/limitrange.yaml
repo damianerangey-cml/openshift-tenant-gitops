@@ -8,4 +8,4 @@ spec:
     - type: Container
       defaultRequest: {cpu: 500m, memory: 1Gi}
       default: {cpu: "2", memory: 4Gi}
-      max: {cpu: "4", memory: 16Gi}
+      max: {cpu: "16", memory: 64Gi}
