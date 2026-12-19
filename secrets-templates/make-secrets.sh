@@ -29,6 +29,5 @@ oc -n "$TENANT" create secret docker-registry klique-registry \
 oc -n "$TENANT" create secret generic klique-daemon-credentials \
   --from-literal=orchestratork8sglue_key="$KLIQUE_ACCESS_KEY" \
   --from-literal=orchestratork8sglue_secret="$KLIQUE_SECRET_KEY" \
-  --from-literal=clearml.conf='sdk {}' \
   --dry-run=client -o yaml | oc apply -f -
 echo "secrets ready in $TENANT"

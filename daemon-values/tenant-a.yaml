@@ -13,6 +13,8 @@ imageCredentials:
 
 controlPlane:
   existingSecret: klique-daemon-credentials   # tenant-scoped API key, created out of band
+  existingSecretKeys:
+    config: ""                               # no clearml.conf file: the daemon runs on its CLEARML_* env vars
 
 orchestratork8sglue:
   apiServerUrlReference: https://api.clearml-hol.com
