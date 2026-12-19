@@ -1,9 +1,9 @@
-# Klique daemon for tenant A on OpenShift - values for charts/klique/orchestrator (0.9.x).
+# Klique daemon for tenant A on OpenShift - values for the Klique orchestrator chart 1.3.x.
 # This is where a tenant's Klique queue is tied to
 # its namespace, CPU / memory / GPU share, storage class and node placement.
 #
-# Placeholder: __GPU_QUEUE__ = the queue of the tenant's "OpenShift - 2 x A10G" compute profile in Klique
-# (the queue linked to the tenant's OpenShift GPU pool in its resource policy).
+# The queue below is the tenant's "OpenShift - 2 x A10G" profile -> "OpenShift A10G" pool link in Klique:
+# users submit to the policy queue openshift-2xA10G, Klique's policy manager moves the job here.
 
 fullnameOverride: klique-daemon
 
@@ -11,8 +11,8 @@ imageCredentials:
   enabled: true
   existingSecret: klique-registry            # created out of band, see secrets-templates/
 
-klique:
-  existingOrchestratork8sglueSecret: klique-daemon-credentials   # tenant-scoped API key, out of band
+controlPlane:
+  existingSecret: klique-daemon-credentials   # tenant-scoped API key, created out of band
 
 orchestratork8sglue:
   apiServerUrlReference: https://api.clearml-hol.com
@@ -71,7 +71,7 @@ orchestratork8sglue:
 
   queues:
     # Two whole A10Gs per job, on the shared GPU worker.
-    __GPU_QUEUE__:
+    resource_link_d452abc496654f0fbb9bf02d01254b56:
       templateOverrides:
         nodeSelector:
           klique/gpu: a10g

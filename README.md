@@ -19,7 +19,7 @@ tenants/base/         what every tenant gets
   limitrange          defaults so every pod counts against the quota
 tenants/tenant-a|b/   namespace + the tenant's own encrypted StorageClass (own KMS key)
 components/udn/       optional: a primary User Defined Network per tenant (not yet tested on 5.0)
-daemon-values/        the Klique daemon config per tenant: queue -> namespace, resources, GPU share, storage, node
+daemon-values/        the Klique daemon config per tenant: queue -> namespace, resources, GPUs, storage, node
 secrets-templates/    how the out-of-band secrets are made (nothing secret is in this repo)
 kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into the StorageClasses
 ```
@@ -32,7 +32,7 @@ kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into
 3. `./kms-keys.sh` (fills `__KMS_KEY_ARN_TENANT_A__` / `_B__`), commit.
 4. `oc apply -k bootstrap/`; `KLIQUE_HUB_TOKEN=... secrets-templates/make-secrets.sh argocd`.
 5. Klique side: give each tenant a pool and GPU/CPU profiles for the OpenShift capacity; put each tenant's queue names into
-   `daemon-values/tenant-*.yaml` (`__GPU_QUEUE__`), commit.
+   `daemon-values/tenant-*.yaml`, commit.
 6. **On camera:** sync `landing-zone-tenant-a` and `-b` (the namespaces appear). Create each tenant's secrets
    (`make-secrets.sh`), sync `klique-daemon-tenant-a` and `-b`. The workers appear in the PMC and in each tenant's Klique UI.
 
@@ -50,4 +50,4 @@ kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into
 ## Status
 
 Every manifest renders with `oc kustomize`, and the daemon values with `helm template` against the Klique
-orchestrator chart 0.9.2. First apply on OpenShift 5.0 in progress.
+orchestrator chart 1.3.0. First apply on OpenShift 5.0 in progress.
