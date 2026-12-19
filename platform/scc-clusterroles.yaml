@@ -1,0 +1,27 @@
+# OpenShift grants SCCs through RBAC ("use" on the SCC). Two narrow ClusterRoles, bound per
+# tenant namespace by RoleBindings in tenants/base. Nothing gets cluster-wide SCC rights.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: klique-scc-nonroot
+  labels: {app.kubernetes.io/part-of: klique}
+rules:
+  # The Klique daemon runs as UID 65532 (chart default). restricted-v2 forces a namespace UID
+  # range, so the daemon needs nonroot-v2: any non-root UID, no privilege escalation.
+  - apiGroups: [security.openshift.io]
+    resources: [securitycontextconstraints]
+    resourceNames: [nonroot-v2]
+    verbs: [use]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: klique-scc-anyuid
+  labels: {app.kubernetes.io/part-of: klique}
+rules:
+  # Task pods run the user's training image, which usually starts as root.
+  # Hardened alternative: non-root task images (python, pip, git baked in) and nonroot-v2 here too.
+  - apiGroups: [security.openshift.io]
+    resources: [securitycontextconstraints]
+    resourceNames: [anyuid]
+    verbs: [use]

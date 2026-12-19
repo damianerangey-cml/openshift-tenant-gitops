@@ -1,0 +1,14 @@
+# Cluster-scoped, one per tenant: EBS gp3 encrypted with the tenant's own KMS key.
+# Only this tenant's namespace can use it (the other tenant's quota sets it to 0).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: tenant-a-gp3
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  encrypted: "true"
+  kmsKeyId: __KMS_KEY_ARN_TENANT_A__
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true

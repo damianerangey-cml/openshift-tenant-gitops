@@ -1,0 +1,15 @@
+# The default OpenShift GitOps instance cannot create namespaces, StorageClasses or quotas.
+# Demo shortcut: cluster-admin for its application controller. Production: a ClusterRole limited to
+# Namespace, StorageClass, ResourceQuota, LimitRange, NetworkPolicy, RBAC and the daemon's objects.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: openshift-gitops-klique-tenants
+subjects:
+  - kind: ServiceAccount
+    name: openshift-gitops-argocd-application-controller
+    namespace: openshift-gitops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin

@@ -1,0 +1,11 @@
+# Defaults for any container that sets no resources, so every pod counts against the quota.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: tenant-defaults
+spec:
+  limits:
+    - type: Container
+      defaultRequest: {cpu: 500m, memory: 1Gi}
+      default: {cpu: "2", memory: 4Gi}
+      max: {cpu: "4", memory: 16Gi}

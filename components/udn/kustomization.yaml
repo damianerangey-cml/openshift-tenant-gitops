@@ -1,0 +1,9 @@
+# Optional variant: give the tenant its own primary User Defined Network (separate L2 network
+# per namespace, not just policy). Add to a tenant overlay with:
+#   components: [../../components/udn]
+# and uncomment the primary-user-defined-network label in that tenant's namespace.yaml
+# (it must be on the namespace when it is created). Not yet tested on 5.0.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - udn.yaml

@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: klique-tenants
+  namespace: openshift-gitops
+spec:
+  description: Klique tenant landing zones (step 2 of tenant onboarding) and their Klique daemons
+  sourceRepos:
+    - https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+    - registry-1.docker.io/kliqueai
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "tenant-*"
+    - server: https://kubernetes.default.svc
+      namespace: ""          # cluster-scoped objects (Namespace, StorageClass, ClusterRole)
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}
+    - {group: storage.k8s.io, kind: StorageClass}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRole}

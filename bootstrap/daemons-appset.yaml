@@ -1,0 +1,37 @@
+# One Klique daemon per tenant: the Klique chart from its OCI registry, values from this repo.
+# Sync after the tenant's landing zone (its service accounts, SCC bindings and secrets must exist).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: klique-daemons
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - {tenant: tenant-a}
+          - {tenant: tenant-b}
+  template:
+    metadata:
+      name: "klique-daemon-{{.tenant}}"
+      labels: {klique.ai/tenant: "{{.tenant}}", klique.ai/layer: daemon}
+    spec:
+      project: klique-tenants
+      sources:
+        - repoURL: registry-1.docker.io/kliqueai     # private: needs the helm OCI repo secret
+          chart: orchestrator
+          targetRevision: 0.9.2
+          helm:
+            releaseName: klique-daemon
+            valueFiles:
+              - "$values/daemon-values/{{.tenant}}.yaml"
+        - repoURL: https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.tenant}}"
+      syncPolicy:
+        syncOptions: [CreateNamespace=false]

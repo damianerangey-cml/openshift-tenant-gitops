@@ -1,0 +1,10 @@
+apiVersion: k8s.ovn.org/v1
+kind: UserDefinedNetwork
+metadata:
+  name: tenant-network
+spec:
+  topology: Layer2
+  layer2:
+    role: Primary
+    # Both tenants can use the same range: each UDN is its own isolated network.
+    subnets: ["10.200.0.0/16"]

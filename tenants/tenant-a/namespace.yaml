@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-a
+  labels:
+    klique.ai/tenant: tenant-a
+    # User Defined Network variant only: a namespace must carry this label at creation time
+    # to get a primary UDN (see components/udn). Leave it off for the NetworkPolicy-only setup.
+    # k8s.ovn.org/primary-user-defined-network: ""
+  annotations:
+    openshift.io/display-name: "Tenant A"
+    openshift.io/description: "Klique tenant a - created by GitOps (step 2 of tenant onboarding)"

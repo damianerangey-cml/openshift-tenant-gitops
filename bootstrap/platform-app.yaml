@@ -1,0 +1,16 @@
+# Shared, cluster-scoped pieces every tenant relies on (SCC ClusterRoles). Synced once.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: klique-platform
+  namespace: openshift-gitops
+spec:
+  project: klique-tenants
+  source:
+    repoURL: https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+    targetRevision: main
+    path: platform
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

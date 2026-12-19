@@ -1,0 +1,30 @@
+# One Application per tenant landing zone. Onboarding a tenant on OpenShift = add an element here
+# and a folder under tenants/. Manual sync, so the recording can show the namespace appearing.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: klique-tenants
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - {tenant: tenant-a, lab: lab1}
+          - {tenant: tenant-b, lab: lab2}
+  template:
+    metadata:
+      name: "landing-zone-{{.tenant}}"
+      labels: {klique.ai/tenant: "{{.tenant}}", klique.ai/layer: landing-zone}
+    spec:
+      project: klique-tenants
+      source:
+        repoURL: https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+        targetRevision: main
+        path: "tenants/{{.tenant}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.tenant}}"
+      syncPolicy:
+        syncOptions: [CreateNamespace=false, ServerSideApply=true]

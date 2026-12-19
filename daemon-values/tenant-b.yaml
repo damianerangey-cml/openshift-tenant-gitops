@@ -1,0 +1,91 @@
+# Klique daemon for tenant B on OpenShift - values for charts/klique/orchestrator (0.9.x).
+# This is where a tenant's Klique queue is tied to
+# its namespace, CPU / memory / GPU share, storage class and node placement.
+#
+# Placeholders: __GPU_QUEUE__ / __CPU_QUEUE__ = the queue names of the tenant's GPU and CPU compute
+# profiles in Klique (the queues linked to the OpenShift pool in the tenant's resource policy).
+
+fullnameOverride: klique-daemon
+
+imageCredentials:
+  enabled: true
+  existingSecret: klique-registry            # created out of band, see secrets-templates/
+
+klique:
+  existingOrchestratork8sglueSecret: klique-daemon-credentials   # tenant-scoped API key, out of band
+
+orchestratork8sglue:
+  apiServerUrlReference: https://api.clearml-hol.com
+  fileServerUrlReference: https://files.clearml-hol.com
+  webServerUrlReference: https://app.clearml-hol.com
+
+  # The service account and its SCC come from the platform team's GitOps bundle (tenants/base).
+  # The chart still ships its own namespaced Role (pods, secrets, services, events) bound to it.
+  serviceExistingAccountName: klique-daemon
+  rbacPreflight:
+    enabled: true                            # fails fast if the bundle's Role is missing a verb
+
+  labels:
+    klique.ai/role: daemon                   # matched by NetworkPolicy allow-egress-kube-apiserver
+    klique.ai/tenant: tenant-b
+
+  # How the workers show in the PMC and in the tenant's Klique UI.
+  workerIdOverride: "OpenShift:tenant-b:daemon"
+  taskWorkerIdOverride: "OpenShift:tenant-b:{task_id}"
+
+  createQueues: false                        # queues come from the tenant's resource policy
+  defaultContainerImage: nvidia/cuda:12.4.1-runtime-ubuntu22.04
+
+  orchestrationDashboard:
+    reportType: global
+    reportSeconds: 60
+    gpu:
+      reportMax: 1                           # the shared A10G; the tenant's 0.5 share is set by its pool
+    cpu:
+      reportMax: 6
+
+  # Every pod this daemon creates for tenant B.
+  basePodTemplate:
+    serviceAccountName: klique-task          # bound to anyuid in this namespace only
+    automountServiceAccountToken: false
+    labels:
+      klique.ai/tenant: tenant-b
+      klique.ai/role: task
+    resources:
+      requests: {cpu: "1", memory: 4Gi}
+      limits:   {cpu: "2", memory: 8Gi}
+    # Per-task scratch on this tenant's encrypted StorageClass (generic ephemeral volume:
+    # the PVC is created with the pod and deleted with it).
+    volumes:
+      - name: tenant-scratch
+        ephemeral:
+          volumeClaimTemplate:
+            spec:
+              accessModes: [ReadWriteOnce]
+              storageClassName: tenant-b-gp3
+              resources:
+                requests: {storage: 50Gi}
+    volumeMounts:
+      - name: tenant-scratch
+        mountPath: /mnt/tenant-scratch
+
+  queues:
+    # Half of the shared A10G. The Klique fractional GPU injector reads the label, adds the
+    # nvidia.com/gpu-0 request (4 of 8 slices) and caps GPU memory at admission.
+    __GPU_QUEUE__:
+      templateOverrides:
+        labels:
+          clearml-injector/fraction: "0.500"
+        nodeSelector:
+          klique/gpu: a10g                   # the one shared GPU worker
+    # CPU-only work stays off the GPU node.
+    __CPU_QUEUE__:
+      templateOverrides:
+        nodeSelector:
+          node-role.kubernetes.io/worker: ""
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - {key: klique/gpu, operator: DoesNotExist}
