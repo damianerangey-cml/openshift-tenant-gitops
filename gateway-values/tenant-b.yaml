@@ -25,6 +25,11 @@ ingress:
     route.openshift.io/termination: edge
 
 router:
+  # On a dedicated tenant network the router finds endpoints through Klique (the address each task
+  # reports, on the tenant's own network) instead of listing pod IPs, which are cluster-network addresses.
+  extraEnvs:
+    - name: ROUTER__CLEARML__TASK__KUBERNETES__ENABLED
+      value: "false"
   resources:
     requests: {cpu: 100m, memory: 64Mi}
     limits: {cpu: "1", memory: 512Mi}
