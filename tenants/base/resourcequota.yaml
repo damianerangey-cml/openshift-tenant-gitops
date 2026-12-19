@@ -12,8 +12,8 @@ spec:
     pods: "20"
     requests.cpu: "16"
     requests.memory: 64Gi
-    limits.cpu: "20"
-    limits.memory: 80Gi
+    limits.cpu: "24"
+    limits.memory: 96Gi
     requests.nvidia.com/gpu: "2"
     persistentvolumeclaims: "10"
     requests.storage: 300Gi
