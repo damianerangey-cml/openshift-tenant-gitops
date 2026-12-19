@@ -1,0 +1,18 @@
+# Klique resource metrics collector: node-exporter + kube-state-metrics + kubelet/cAdvisor, scraped by an
+# OpenTelemetry collector and pushed to the Klique control plane's hardware.ingest. Powers PMC > Hardware.
+collector:
+  ingestEndpoint: https://api.clearml-hol.com/hardware.ingest
+  clusterId: klique-ocp                    # how this cluster is named in the PMC Hardware view
+  auth:
+    fromSecret: true                       # Secret resource-metrics-collector-ingest-auth (access_key / secret_key),
+                                           # a platform-management credential, created out of band
+  nodeExporterPort: 9105                   # OpenShift's own monitoring already uses 9100 on every node
+  filters:
+    excludeNodeByLabel:
+      node-role.kubernetes.io/control-plane: ".*"
+    # Keep the PMC view to tenant workloads: drop OpenShift, GPU-operator and platform namespaces.
+    excludeNamespacesByRegex: "^(openshift.*|kube-.*|nvidia-gpu-operator|klique-metrics|default)$"
+prometheus-node-exporter:
+  service:
+    port: 9105
+    targetPort: 9105

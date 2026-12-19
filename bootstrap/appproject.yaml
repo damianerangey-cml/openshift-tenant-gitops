@@ -12,8 +12,11 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: "tenant-*"
     - server: https://kubernetes.default.svc
+      namespace: klique-metrics
+    - server: https://kubernetes.default.svc
       namespace: ""          # cluster-scoped objects (Namespace, StorageClass, ClusterRole)
   clusterResourceWhitelist:
     - {group: "", kind: Namespace}
     - {group: storage.k8s.io, kind: StorageClass}
     - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}

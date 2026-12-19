@@ -1,0 +1,24 @@
+# The Klique resource metrics collector, from the Klique chart registry, values from this repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: klique-metrics-collector
+  namespace: openshift-gitops
+spec:
+  project: klique-tenants
+  sources:
+    - repoURL: registry-1.docker.io/kliqueai
+      chart: resource-metrics-collector
+      targetRevision: 1.4.0
+      helm:
+        releaseName: resource-metrics-collector
+        valueFiles:
+          - $values/cluster-prereqs/resource-metrics-collector-values.yaml
+    - repoURL: https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: klique-metrics
+  syncPolicy:
+    syncOptions: [CreateNamespace=false]

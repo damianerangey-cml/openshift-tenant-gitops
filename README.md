@@ -10,7 +10,7 @@ Step 2 of Klique tenant onboarding, as the platform team runs it today.
 
 ```
 bootstrap/            once per cluster: Argo CD rights, AppProject, ApplicationSets
-platform/             shared ClusterRoles granting the nonroot-v2 / anyuid SCCs (bound per namespace)
+platform/             shared ClusterRoles granting the nonroot-v2 / anyuid SCCs; the metrics collector's namespace + SCC
 tenants/base/         what every tenant gets
   serviceaccounts     klique-daemon, klique-task
   rbac                SCC bindings, in the tenant's namespace only
