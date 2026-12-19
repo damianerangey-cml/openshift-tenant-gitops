@@ -41,3 +41,9 @@ patches:
       apiVersion: networking.k8s.io/v1
       kind: NetworkPolicy
       metadata: {name: allow-egress-internet-https}
+  - target: {kind: NetworkPolicy, name: allow-egress-gateway-kube-apiserver}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: allow-egress-gateway-kube-apiserver}

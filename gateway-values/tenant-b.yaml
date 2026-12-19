@@ -1,0 +1,33 @@
+# Klique app gateway for Northwind Telco, inside its own namespace on OpenShift (chart kliqueai/gateway 2.0.x).
+# It finds the tenant's serving endpoints by listing pods in this namespace and proxies them at one URL.
+fullnameOverride: klique-gateway
+
+imageCredentials:
+  enabled: true
+  existingImagePullSecrets:
+    - name: klique-registry
+
+controlPlane:
+  apiServerUrlReference: https://api.clearml-hol.com
+  authCookieName: clearml-token-k8s          # the tenant's Klique login cookie: only signed-in users get through
+  existingSecret: klique-gateway-credentials # tenant API key (api_key / api_secret), created out of band
+
+externalURL: https://router-northwind.apps.klique-ocp.clearml-hol.com
+
+# OpenShift turns this Ingress into Routes (edge TLS): the gateway host plus a wildcard for each app's own subdomain.
+ingress:
+  enabled: true
+  ingressClassName: openshift-default
+  hostName: router-northwind.apps.klique-ocp.clearml-hol.com
+  tlsSecretName: klique-gateway-tls       # this tenant's certificate for router-<tenant> and *.router-<tenant>, out of band
+  annotations:
+    route.openshift.io/termination: edge
+
+router:
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {cpu: "1", memory: 512Mi}
+proxy:
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {cpu: "1", memory: 512Mi}

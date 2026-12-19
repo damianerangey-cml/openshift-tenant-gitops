@@ -19,6 +19,7 @@ tenants/base/         what every tenant gets
   limitrange          defaults so every pod counts against the quota
 tenants/tenant-a|b/   namespace + the tenant's own encrypted StorageClass (own KMS key)
 components/udn/       a primary User Defined Network for a tenant (tenant-b uses it)
+gateway-values/       the Klique app gateway per tenant: one URL for the tenant's endpoints, as an OpenShift Route
 daemon-values/        the Klique daemon config per tenant: queue -> namespace, resources, GPUs, storage, node
 secrets-templates/    how the out-of-band secrets are made (nothing secret is in this repo)
 kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into the StorageClasses

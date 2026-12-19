@@ -1,0 +1,36 @@
+# One Klique app gateway per tenant, in the tenant's namespace, exposed as an OpenShift Route.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: klique-gateways
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - {tenant: tenant-a}
+          - {tenant: tenant-b}
+  template:
+    metadata:
+      name: "klique-gateway-{{.tenant}}"
+      labels: {klique.ai/tenant: "{{.tenant}}", klique.ai/layer: gateway}
+    spec:
+      project: klique-tenants
+      sources:
+        - repoURL: registry-1.docker.io/kliqueai
+          chart: gateway
+          targetRevision: 2.0.0
+          helm:
+            releaseName: klique-gateway
+            valueFiles:
+              - "$values/gateway-values/{{.tenant}}.yaml"
+        - repoURL: https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.tenant}}"
+      syncPolicy:
+        syncOptions: [CreateNamespace=false]

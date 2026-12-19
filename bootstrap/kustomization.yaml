@@ -8,4 +8,5 @@ resources:
   - platform-app.yaml
   - tenants-appset.yaml
   - daemons-appset.yaml
+  - gateways-appset.yaml
   - metrics-collector-app.yaml
