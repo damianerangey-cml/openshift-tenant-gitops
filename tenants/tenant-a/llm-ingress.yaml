@@ -1,0 +1,21 @@
+# router-acme.../llm -> the tenant's LLM gateway. OpenShift turns this Ingress into an edge Route that uses the
+# tenant's own certificate (klique-gateway-tls).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: klique-llm-gateway
+  annotations:
+    route.openshift.io/termination: edge
+spec:
+  ingressClassName: openshift-default
+  tls:
+    - hosts: [router-acme.apps.klique-ocp.clearml-hol.com]
+      secretName: klique-gateway-tls
+  rules:
+    - host: router-acme.apps.klique-ocp.clearml-hol.com
+      http:
+        paths:
+          - path: /llm
+            pathType: Prefix
+            backend:
+              service: {name: klique-llm-gateway, port: {number: 8080}}

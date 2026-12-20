@@ -79,10 +79,10 @@ kind: NetworkPolicy
 metadata:
   name: allow-ingress-router-to-gateway
 spec:
-  # Only the tenant's Klique app gateway is reachable from outside, through the OpenShift router (Route).
+  # Only the tenant's Klique router and LLM gateway are reachable from outside, through the OpenShift ingress controller (Routes).
   podSelector:
-    matchLabels:
-      app.kubernetes.io/name: klique-gateway
+    matchExpressions:
+      - {key: app.kubernetes.io/name, operator: In, values: [klique-gateway, klique-llm-gateway]}
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -97,8 +97,8 @@ metadata:
 spec:
   # The gateway discovers the tenant's serving endpoints by listing pods in this namespace.
   podSelector:
-    matchLabels:
-      app.kubernetes.io/name: klique-gateway
+    matchExpressions:
+      - {key: app.kubernetes.io/name, operator: In, values: [klique-gateway, klique-llm-gateway]}
   policyTypes: [Egress]
   egress:
     - to:

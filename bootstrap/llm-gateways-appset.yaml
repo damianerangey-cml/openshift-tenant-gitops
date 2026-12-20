@@ -1,0 +1,43 @@
+# One Klique LLM gateway per tenant, in the tenant's namespace, served at <tenant router>/llm.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: klique-llm-gateways
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - {tenant: tenant-a}
+          - {tenant: tenant-b}
+  template:
+    metadata:
+      name: "klique-llm-gateway-{{.tenant}}"
+      labels: {klique.ai/tenant: "{{.tenant}}", klique.ai/layer: llm-gateway}
+    spec:
+      project: klique-tenants
+      sources:
+        - repoURL: registry-1.docker.io/kliqueai
+          chart: llm-gateway
+          targetRevision: 1.0.1
+          helm:
+            releaseName: klique-llm-gateway
+            valueFiles:
+              - "$values/llm-gateway-values/{{.tenant}}.yaml"
+        - repoURL: https://github.com/damianerangey-cml/openshift-tenant-gitops.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.tenant}}"
+      ignoreDifferences:
+        # The chart generates its internal APISIX keys at render time; keep the ones created on first sync.
+        - kind: Secret
+          name: klique-llm-gateway-keys
+          jsonPointers: [/data]
+        - kind: ServiceAccount
+          jqPathExpressions: ['.imagePullSecrets[] | select(.name | contains("-dockercfg-"))']
+      syncPolicy:
+        syncOptions: [CreateNamespace=false, RespectIgnoreDifferences=true]

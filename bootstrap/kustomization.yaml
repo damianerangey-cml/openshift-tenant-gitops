@@ -9,4 +9,5 @@ resources:
   - tenants-appset.yaml
   - daemons-appset.yaml
   - gateways-appset.yaml
+  - llm-gateways-appset.yaml
   - metrics-collector-app.yaml
