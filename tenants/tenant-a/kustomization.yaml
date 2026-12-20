@@ -8,7 +8,6 @@ labels:
 resources:
   - namespace.yaml
   - storageclass.yaml
-  - llm-ingress.yaml             # router-acme.../llm -> the tenant's LLM gateway
   - ../base
 patches:
   # This tenant may not use the other tenant's StorageClass.
