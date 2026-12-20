@@ -1,0 +1,30 @@
+# The on-prem Klique chart mirror: Argo CD pulls the Klique Helm charts from here, never from the internet.
+# The charts themselves are loaded out of band into the klique-charts ConfigMap (see secrets-templates/README.md).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: klique-mirror
+  labels: {klique.ai/layer: platform}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: klique-charts, namespace: klique-mirror, labels: {app: klique-charts}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: klique-charts}}
+  template:
+    metadata: {labels: {app: klique-charts}}
+    spec:
+      containers:
+        - name: nginx
+          image: registry.access.redhat.com/ubi9/nginx-124:latest
+          command: [nginx, -g, "daemon off;"]
+          ports: [{containerPort: 8080}]
+          volumeMounts: [{name: charts, mountPath: /opt/app-root/src, readOnly: true}]
+          resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 128Mi}}
+      volumes: [{name: charts, configMap: {name: klique-charts}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: klique-charts, namespace: klique-mirror}
+spec: {selector: {app: klique-charts}, ports: [{name: http, port: 8080, targetPort: 8080}]}

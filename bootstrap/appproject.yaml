@@ -7,7 +7,7 @@ spec:
   description: Klique tenant landing zones (step 2 of tenant onboarding) and their Klique daemons
   sourceRepos:
     - https://github.com/damianerangey-cml/openshift-tenant-gitops.git
-    - registry-1.docker.io/kliqueai
+    - http://klique-charts.klique-mirror.svc:8080   # the on-prem Klique chart mirror
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "tenant-*"

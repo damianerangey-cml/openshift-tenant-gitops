@@ -7,7 +7,7 @@ metadata:
 spec:
   project: klique-tenants
   sources:
-    - repoURL: registry-1.docker.io/kliqueai
+    - repoURL: http://klique-charts.klique-mirror.svc:8080
       chart: resource-metrics-collector
       targetRevision: 1.4.0
       helm:

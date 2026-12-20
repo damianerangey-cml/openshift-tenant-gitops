@@ -4,3 +4,4 @@ resources:
   - scc-clusterroles.yaml
   - metrics-collector-rbac.yaml
   - tenant-guardrails.yaml
+  - klique-chart-mirror.yaml
