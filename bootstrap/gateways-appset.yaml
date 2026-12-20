@@ -34,6 +34,6 @@ spec:
         namespace: "{{.tenant}}"
       ignoreDifferences:
         - kind: ServiceAccount
-          jqPathExpressions: ['.imagePullSecrets[] | select(.name | contains("-dockercfg-"))']
+          jsonPointers: [/imagePullSecrets]   # OpenShift manages this list on every ServiceAccount
       syncPolicy:
         syncOptions: [CreateNamespace=false, RespectIgnoreDifferences=true]
