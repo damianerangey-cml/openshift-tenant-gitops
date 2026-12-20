@@ -2,8 +2,8 @@
 # This is where a tenant's Klique queue is tied to
 # its namespace, CPU / memory / GPU share, storage class and node placement.
 #
-# The queue below is the tenant's "OpenShift - 2 x A10G" profile -> "OpenShift A10G" pool link in Klique:
-# users submit to the policy queue openshift-2xA10G, Klique's policy manager moves the job here.
+# Queues below are the tenant's pool links in Klique: users submit to the policy queues openshift-2xA10G and
+# openshift-webapps, Klique's policy manager moves each job to its pool link, and this daemon creates the pod.
 
 fullnameOverride: klique-daemon
 
@@ -54,8 +54,8 @@ orchestratork8sglue:
       klique.ai/tenant: tenant-b
       klique.ai/role: task
     resources:
-      requests: {cpu: "8", memory: 48Gi}
-      limits:   {cpu: "16", memory: 64Gi, nvidia.com/gpu: 2}
+      requests: {cpu: "1", memory: 2Gi}
+      limits:   {cpu: "2", memory: 4Gi}
     # Per-task scratch on this tenant's encrypted StorageClass (generic ephemeral volume:
     # the PVC is created with the pod and deleted with it).
     volumes:
@@ -72,8 +72,24 @@ orchestratork8sglue:
         mountPath: /mnt/tenant-scratch
 
   queues:
-    # Two whole A10Gs per job, on the shared GPU worker.
+    # "OpenShift - 2 x A10G": two whole A10Gs per job, on the shared GPU worker.
     resource_link_7e1c488ea22f48b88b34b6e0f02ce1da:
       templateOverrides:
+        resources:
+          requests: {cpu: "8", memory: 48Gi}
+          limits:   {cpu: "16", memory: 64Gi, nvidia.com/gpu: 2}
         nodeSelector:
           klique/gpu: a10g
+    # "OpenShift - Web apps": UIs and services, no GPU, kept off the GPU worker.
+    resource_link_fb086a63751e4e7f8f9869c6b15bcb44:
+      templateOverrides:
+        resources:
+          requests: {cpu: 500m, memory: 1Gi}
+          limits:   {cpu: "2", memory: 4Gi}
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - {key: node-role.kubernetes.io/worker, operator: Exists}
+                    - {key: klique/gpu, operator: DoesNotExist}
