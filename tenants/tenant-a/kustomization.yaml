@@ -17,3 +17,12 @@ patches:
       - op: add
         path: /spec/hard/tenant-b-block.storageclass.storage.k8s.io~1requests.storage
         value: "0"
+  # Acme Robotics: more CPU for data preparation alongside its GPU jobs (requested by Acme's platform owner).
+  - target: {kind: ResourceQuota, name: tenant-quota}
+    patch: |-
+      - op: replace
+        path: /spec/hard/requests.cpu
+        value: "24"
+      - op: replace
+        path: /spec/hard/limits.cpu
+        value: "32"
