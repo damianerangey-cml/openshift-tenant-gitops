@@ -64,7 +64,7 @@ orchestratork8sglue:
           volumeClaimTemplate:
             spec:
               accessModes: [ReadWriteOnce]
-              storageClassName: tenant-a-gp3
+              storageClassName: tenant-a-block
               resources:
                 requests: {storage: 50Gi}
     volumeMounts:

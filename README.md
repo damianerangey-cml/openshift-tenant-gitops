@@ -45,7 +45,7 @@ kms-keys.sh           creates the two tenant KMS keys and writes their ARNs into
 | Two tenants share one GPU node | `oc get pods -A -o wide --field-selector spec.nodeName=<gpu-node> -l klique.ai/role=task` |
 | Each tenant gets its own GPUs, enforced | `oc describe quota -n tenant-a` (nvidia.com/gpu used 2 of 2) |
 | Tenants can't reach each other | `oc rsh` into a tenant A task pod, curl a tenant B pod IP: times out |
-| Storage is per tenant | the PVC's StorageClass is `tenant-a-gp3`; a PVC on `tenant-b-gp3` in tenant-a is refused by quota |
+| Storage is per tenant | the PVC's StorageClass is `tenant-a-block`; a PVC on `tenant-b-block` in tenant-a is refused by quota |
 | Users never touch Kubernetes | they only use the Klique UI; no tenant has an OpenShift login |
 
 ## Status

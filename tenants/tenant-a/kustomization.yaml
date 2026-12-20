@@ -15,5 +15,5 @@ patches:
   - target: {kind: ResourceQuota, name: tenant-quota}
     patch: |-
       - op: add
-        path: /spec/hard/tenant-b-gp3.storageclass.storage.k8s.io~1requests.storage
+        path: /spec/hard/tenant-b-block.storageclass.storage.k8s.io~1requests.storage
         value: "0"
