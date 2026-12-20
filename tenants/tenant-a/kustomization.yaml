@@ -8,6 +8,7 @@ labels:
 resources:
   - namespace.yaml
   - storageclass.yaml
+  - project-data-pvc.yaml
   - ../base
 patches:
   # This tenant may not use the other tenant's StorageClass.

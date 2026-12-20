@@ -10,6 +10,7 @@ components:
 resources:
   - namespace.yaml
   - storageclass.yaml
+  - project-data-pvc.yaml
   - edge.yaml                    # Northwind's dedicated ingress endpoint (load balancer + TLS) into its network
   - ../base
 patches:

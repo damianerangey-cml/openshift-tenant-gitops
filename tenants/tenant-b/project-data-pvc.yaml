@@ -1,0 +1,13 @@
+# The tenant's persistent project volume. Klique's PMC volume template mounts it by name into
+# the tenant's task pods. The name is the same in every tenant: a PVC lives in its namespace,
+# so tenant-a's pods can only ever see tenant-a's claim. Encrypted with the tenant's own KMS key.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: project-data
+spec:
+  accessModes: [ReadWriteOnce]   # EBS attaches to one node at a time
+  storageClassName: tenant-b-gp3
+  resources:
+    requests:
+      storage: 20Gi
