@@ -31,3 +31,7 @@ proxy:
   resources:
     requests: {cpu: 100m, memory: 64Mi}
     limits: {cpu: "1", memory: 512Mi}
+
+# Stream sessions (TCP over a fixed NodePort) are not used here; HOL runs with them off too.
+streamSession:
+  enabled: false
