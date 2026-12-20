@@ -1,4 +1,4 @@
-# Cluster-scoped, one per tenant: EBS gp3 encrypted with the tenant's own KMS key.
+# Cluster-scoped, one per tenant: block volumes encrypted with the tenant's own key.
 # Only this tenant's namespace can use it (the other tenant's quota sets it to 0).
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
