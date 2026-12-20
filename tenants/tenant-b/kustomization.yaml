@@ -20,3 +20,12 @@ patches:
       - op: add
         path: /spec/hard/tenant-a-block.storageclass.storage.k8s.io~1requests.storage
         value: "0"
+  # Northwind Telco: more CPU for network-analytics preprocessing next to its GPU jobs (requested by Northwind's platform owner).
+  - target: {kind: ResourceQuota, name: tenant-quota}
+    patch: |-
+      - op: replace
+        path: /spec/hard/requests.cpu
+        value: "24"
+      - op: replace
+        path: /spec/hard/limits.cpu
+        value: "32"
