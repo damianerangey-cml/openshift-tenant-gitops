@@ -38,6 +38,6 @@ proxy:
     requests: {cpu: 100m, memory: 64Mi}
     limits: {cpu: "1", memory: 512Mi}
 
-# Stream sessions (TCP over a fixed NodePort) are not used here; HOL runs with them off too.
+# Stream sessions (TCP over a fixed NodePort) are not used here (each tenant would otherwise claim the same fixed NodePort).
 streamSession:
   enabled: false

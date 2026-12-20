@@ -11,8 +11,8 @@ spec:
   generators:
     - list:
         elements:
-          - {tenant: tenant-a, lab: lab1}
-          - {tenant: tenant-b, lab: lab2}
+          - {tenant: tenant-a}
+          - {tenant: tenant-b}
   template:
     metadata:
       name: "landing-zone-{{.tenant}}"
