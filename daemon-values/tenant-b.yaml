@@ -42,7 +42,7 @@ orchestratork8sglue:
     reportType: global
     reportSeconds: 60
     gpu:
-      reportMax: 2                           # this tenant's 2 A10Gs on the shared GPU worker
+      reportMax: 4                           # allowed up to all 4 A10Gs; Klique schedules them when tenants compete
     cpu:
       reportMax: 16
 

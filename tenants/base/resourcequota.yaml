@@ -14,7 +14,7 @@ spec:
     requests.memory: 64Gi
     limits.cpu: "24"
     limits.memory: 96Gi
-    requests.nvidia.com/gpu: "2"
+    requests.nvidia.com/gpu: "4"
     persistentvolumeclaims: "10"
     requests.storage: 300Gi
     gp3-csi.storageclass.storage.k8s.io/requests.storage: "0"
