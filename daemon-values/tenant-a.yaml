@@ -73,7 +73,7 @@ orchestratork8sglue:
 
   queues:
     # "OpenShift - 2 x A10G": two whole A10Gs per job, on the shared GPU worker.
-    resource_link_2e086f007630441f844d5b03aa824799:
+    resource_link_9928332721d24f78a7fe1c11c96dedb9:
       templateOverrides:
         resources:
           requests: {cpu: "8", memory: 48Gi}
@@ -81,7 +81,7 @@ orchestratork8sglue:
         nodeSelector:
           klique/gpu: a10g
     # "OpenShift - Web apps": UIs and services, no GPU, kept off the GPU worker.
-    resource_link_a4c79dafaeb94073900f67b10a218244:
+    resource_link_15fdaf318e07402b9b25d1df54540c3b:
       templateOverrides:
         resources:
           requests: {cpu: 500m, memory: 1Gi}
